@@ -1,0 +1,23 @@
+.swagger-ui .topbar { display: none; }
+.swagger-ui .scheme-container { display: none; }
+.swagger-ui .info { margin: 30px 0 20px; }
+.swagger-ui .info .title { color: #23364a; }
+.swagger-ui .info .title small { display: none; }
+.market-tools {
+  background: #f3f7fa;
+  border: 1px solid #c9d8e3;
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 16px 0 24px;
+  color: #263648;
+  font-family: sans-serif;
+}
+.market-tools strong { display: block; margin-bottom: 8px; font-size: 15px; }
+.market-tools .market-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.market-tools input { flex: 1 1 300px; min-width: 0; padding: 8px; margin: 0; }
+.market-tools button { cursor: pointer; border: 1px solid #6487a6; border-radius: 4px; background: white; color: #263648; padding: 8px 12px; font-weight: 600; }
+.market-tools .market-hint { margin: 8px 0 0; color: #3b5064; font-size: 13px; }
+.swagger-ui .opblock .opblock-summary-description { font-size: 15px; font-weight: 600; }
+@media (max-width: 640px) {
+  .swagger-ui .opblock .opblock-summary-description { font-size: 12px; }
+}

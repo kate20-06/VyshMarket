@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: market
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U market -d orders_db && pg_isready -h 127.0.0.1 -U market -d payments_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  nats:
+    image: nats:2.11
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
+    volumes:
+      - nats_data:/data
+
+  orders:
+    build:
+      context: .
+      dockerfile: OrdersService/Dockerfile
+    environment:
+      ConnectionStrings__Database: Host=postgres;Database=orders_db;Username=market;Password=market
+      Nats__Url: nats://nats:4222
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+    restart: unless-stopped
+
+  payments:
+    build:
+      context: .
+      dockerfile: PaymentsService/Dockerfile
+    environment:
+      ConnectionStrings__Database: Host=postgres;Database=payments_db;Username=market;Password=market
+      Nats__Url: nats://nats:4222
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - orders
+      - payments
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  nats_data:
